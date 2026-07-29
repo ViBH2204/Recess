@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recess — Break Reminder</title>
-  <meta name="description" content="A simple desktop-notification break reminder that runs entirely in your browser." />
+  <title>Recess — Break Reminders</title>
+  <meta name="description" content="Run up to five desktop-notification break reminders, entirely in your browser." />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
 
-  <!-- Google Fonts: Fraunces for the timer/display type, Inter for UI text.
+  <!-- Google Fonts: Fraunces for display type, Inter for UI text.
        If offline, the CSS fallback stacks below still render cleanly. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,75 +31,30 @@
       </div>
       <div class="status-pill" id="statusPill" aria-live="polite">
         <span class="status-dot" id="statusDot" aria-hidden="true"></span>
-        <span id="statusText">Stopped</span>
+        <span id="statusText">All stopped</span>
       </div>
     </header>
 
-    <main class="layout">
-      <!-- Signature element: a depleting ring that shows time remaining
-           until the next break notification. -->
-      <section class="dial-card" aria-label="Time until next break">
-        <div class="dial">
-          <svg class="dial-ring" viewBox="0 0 200 200" aria-hidden="true">
-            <circle class="dial-track" cx="100" cy="100" r="90" />
-            <circle class="dial-progress" id="ringProgress" cx="100" cy="100" r="90" />
-          </svg>
-          <div class="dial-readout">
-            <span class="dial-time" id="countdownText">--:--</span>
-            <span class="dial-label" id="dialLabel">not running</span>
-          </div>
+    <main class="layout-reminders">
+      <div class="section-toolbar">
+        <div>
+          <h2>Your reminders</h2>
+          <p class="tagline" id="reminderCount">0 / 5 reminders</p>
         </div>
-      </section>
+        <button type="button" id="addReminderBtn" class="btn btn-primary">+ Add Reminder</button>
+      </div>
 
-      <section class="settings-card">
-        <form id="reminderForm" novalidate>
-          <div class="field">
-            <label for="messageInput">Reminder message</label>
-            <input
-              type="text"
-              id="messageInput"
-              maxlength="120"
-              placeholder="Time to stretch, hydrate, and rest your eyes."
-              aria-describedby="messageError"
-            />
-            <span class="field-error" id="messageError" aria-live="polite"></span>
-          </div>
+      <div class="permission-banner" id="permissionBanner" role="alert" hidden></div>
 
-          <div class="field">
-            <label for="intervalValue">Remind me every</label>
-            <div class="interval-row">
-              <input
-                type="number"
-                id="intervalValue"
-                min="1"
-                step="1"
-                inputmode="numeric"
-                aria-describedby="intervalError"
-              />
-              <select id="intervalUnit" aria-label="Interval unit">
-                <option value="seconds">Seconds</option>
-                <option value="minutes">Minutes</option>
-                <option value="hours">Hours</option>
-              </select>
-            </div>
-            <span class="field-error" id="intervalError" aria-live="polite"></span>
-          </div>
+      <div class="reminder-list" id="reminderList"></div>
 
-          <div class="permission-banner" id="permissionBanner" role="alert" hidden></div>
+      <p class="empty-state" id="emptyState" hidden>No reminders yet — add one to get started.</p>
 
-          <div class="actions">
-            <button type="button" id="startBtn" class="btn btn-primary">Start Reminder</button>
-            <button type="button" id="stopBtn" class="btn btn-outline" disabled>Stop Reminder</button>
-            <button type="button" id="testBtn" class="btn btn-ghost">Test Notification</button>
-          </div>
-
-          <p class="hint">Keep this tab open — reminders pause if you close it, since there's no backend involved.</p>
-        </form>
-      </section>
+      <p class="hint">Keep this tab open — reminders will pause if you close it!</p>
     </main>
 
     <footer class="app-footer">
-      <p>Runs entirely in your browser. Your message and interval are saved only on this device.</p>
+      <p>Runs entirely in your browser. Your reminders are saved only on this device.</p>
       <p class="credit">
         Built by
         <a href="https://vaibhav-ahluwalia.vercel.app/" target="_blank" rel="noopener noreferrer">Vaibhav Ahluwalia</a>
@@ -107,5 +62,55 @@
       </p>
     </footer>
   </div>
+
+  <!-- Template cloned once per reminder card -->
+  <template id="reminderCardTemplate">
+    <article class="reminder-card">
+      <div class="card-top">
+        <div class="mini-dial">
+          <svg class="mini-ring" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="mini-track" cx="32" cy="32" r="26" />
+            <circle class="mini-progress" cx="32" cy="32" r="26" />
+          </svg>
+          <span class="mini-time">--:--</span>
+        </div>
+
+        <div class="card-status-group">
+          <span class="card-status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="card-status-text">Stopped</span>
+          </span>
+          <button type="button" class="icon-btn delete-btn" aria-label="Delete this reminder" title="Delete reminder">&times;</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Reminder message</label>
+        <input type="text" class="card-message" maxlength="120" placeholder="Time to stretch, hydrate, and rest your eyes." />
+        <span class="field-error card-message-error" aria-live="polite"></span>
+      </div>
+
+      <div class="card-row">
+        <div class="field interval-field">
+          <label>Remind me every</label>
+          <div class="interval-row">
+            <input type="number" class="card-interval-value" min="1" step="1" inputmode="numeric" />
+            <select class="card-interval-unit" aria-label="Interval unit">
+              <option value="seconds">Seconds</option>
+              <option value="minutes">Minutes</option>
+              <option value="hours">Hours</option>
+            </select>
+          </div>
+          <span class="field-error card-interval-error" aria-live="polite"></span>
+        </div>
+
+        <div class="card-actions">
+          <button type="button" class="btn btn-primary btn-sm card-start-btn">Start</button>
+          <button type="button" class="btn btn-outline btn-sm card-stop-btn" disabled>Stop</button>
+          <button type="button" class="btn btn-ghost btn-sm card-test-btn">Test</button>
+        </div>
+      </div>
+    </article>
+  </template>
 </body>
 </html>
