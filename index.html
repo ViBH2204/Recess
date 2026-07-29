@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recess — Break Reminder</title>
+  <meta name="description" content="A simple desktop-notification break reminder that runs entirely in your browser." />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+
+  <!-- Google Fonts: Fraunces for the timer/display type, Inter for UI text.
+       If offline, the CSS fallback stacks below still render cleanly. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Recess</h1>
+          <p class="tagline">Step away on a schedule, come back sharper.</p>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill" aria-live="polite">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <span id="statusText">Stopped</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Signature element: a depleting ring that shows time remaining
+           until the next break notification. -->
+      <section class="dial-card" aria-label="Time until next break">
+        <div class="dial">
+          <svg class="dial-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="dial-track" cx="100" cy="100" r="90" />
+            <circle class="dial-progress" id="ringProgress" cx="100" cy="100" r="90" />
+          </svg>
+          <div class="dial-readout">
+            <span class="dial-time" id="countdownText">--:--</span>
+            <span class="dial-label" id="dialLabel">not running</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <form id="reminderForm" novalidate>
+          <div class="field">
+            <label for="messageInput">Reminder message</label>
+            <input
+              type="text"
+              id="messageInput"
+              maxlength="120"
+              placeholder="Time to stretch, hydrate, and rest your eyes."
+              aria-describedby="messageError"
+            />
+            <span class="field-error" id="messageError" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="intervalValue">Remind me every</label>
+            <div class="interval-row">
+              <input
+                type="number"
+                id="intervalValue"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                aria-describedby="intervalError"
+              />
+              <select id="intervalUnit" aria-label="Interval unit">
+                <option value="seconds">Seconds</option>
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+              </select>
+            </div>
+            <span class="field-error" id="intervalError" aria-live="polite"></span>
+          </div>
+
+          <div class="permission-banner" id="permissionBanner" role="alert" hidden></div>
+
+          <div class="actions">
+            <button type="button" id="startBtn" class="btn btn-primary">Start Reminder</button>
+            <button type="button" id="stopBtn" class="btn btn-outline" disabled>Stop Reminder</button>
+            <button type="button" id="testBtn" class="btn btn-ghost">Test Notification</button>
+          </div>
+
+          <p class="hint">Keep this tab open — reminders pause if you close it, since there's no backend involved.</p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Runs entirely in your browser. Your message and interval are saved only on this device.</p>
+      <p class="credit">
+        Built by
+        <a href="https://vaibhav-ahluwalia.vercel.app/" target="_blank" rel="noopener noreferrer">Vaibhav Ahluwalia</a>
+        · <a href="https://github.com/ViBH2204" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
